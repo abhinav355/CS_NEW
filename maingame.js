@@ -654,7 +654,6 @@ function buildMap() {
   addCrate(-30, 36, 2.2);
   addCrate(-2, 34, 1.3, 1.3);
 
- //market and stall changed 
   addStall(-20, 42.5);
   addStall(-12.5, 42.5);
   addStall(-5, 42.5);
@@ -685,7 +684,7 @@ function buildMap() {
   addCrate(-42, -38, 2.2);
   addCrate(-41, 24, 2.0);
 
-  //ok done! still same tho
+  //car in veryyyy wrong ok so change it later but fix it!!!
   addCar(38, 4, false);
   addCar(-3, 18, false);
   addBarrel(41, 2);
@@ -835,7 +834,6 @@ let sfx = (function () {
     }
   }
 
-  //sounds ok to me -- ok will update next
   function hiss(freq, vol, dur) {
     if (!ctx) return;
     let t = ctx.currentTime;
@@ -855,6 +853,26 @@ let sfx = (function () {
     s.stop(t + dur + 0.05);
   }
 
+  function tone(f0, f1, vol, dur) {
+    if (!ctx) return;
+    let t = ctx.currentTime;
+    let o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    let f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 380;
+    let g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(f);
+    f.connect(g);
+    g.connect(master);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+
   return {
     boot: boot,
     step: function () { hiss(300 + Math.random() * 150, 0.09, 0.07); },
@@ -862,7 +880,11 @@ let sfx = (function () {
     slide: function () { hiss(150, 0.22, 0.6); },
     jump: function () { hiss(520, 0.1, 0.12); },
     thump: function () { hiss(110, 0.3, 0.16); },
-    skid: function () { hiss(420, 0.12, 0.45); }
+    skid: function () { hiss(420, 0.12, 0.45); },
+    grab: function () { hiss(180, 0.3, 0.09); },
+    grunt: function () { tone(155, 70, 0.32, 0.22); tone(215, 95, 0.12, 0.18); },
+    vault: function () { hiss(300, 0.24, 0.12); },
+    rustle: function () { hiss(1300, 0.12, 0.35); }
   };
 })();
 
@@ -993,21 +1015,6 @@ speedFx.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;op
   'mask:linear-gradient(0deg, rgba(0,0,0,0.85), rgba(0,0,0,0.12) 30%, rgba(0,0,0,0.12) 70%, rgba(0,0,0,0.85));';
 document.body.appendChild(speedFx);
 
-let wipeArm = (function () {
-  let g = new THREE.Group();
-  let sleeveMat = new THREE.MeshStandardMaterial({ color: 0x3d4450, roughness: 0.9, side: THREE.DoubleSide });
-  let forearm = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.17), sleeveMat);
-  forearm.position.x = 0.45;
-  g.add(forearm);
-  let handMat = new THREE.MeshStandardMaterial({ color: 0xb08d64, roughness: 0.85 });
-  let hand = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.06, 0.2), handMat);
-  hand.position.set(1.0, 0, 0.02);
-  g.add(hand);
-  g.visible = false;
-  camera.add(g);
-  return g;
-})();
-
 
 let me = {
   pos: new THREE.Vector3(0, 0, -40),
@@ -1023,7 +1030,9 @@ let me = {
   slideCd: 0,
   coyote: 0,
   jumpBuf: 0,
-  squash: 1
+  squash: 1,
+  vaultT: -1,
+  vaultEdge: null
 };
 
 let keysDown = {};
@@ -1043,6 +1052,7 @@ let wipeSway = 0;
 let dustSpawnT = 0;
 let skidSpawnT = 0;
 let worldT = 0;
+let vaulting = null;
 
 let myLegs = (function () {
   let g = new THREE.Group();
@@ -1096,20 +1106,20 @@ let myArms = (function () {
 
   function makeArm(sideX) {
     let piv = new THREE.Group();
-    piv.position.set(sideX, 1.32, 0.02);
-    let arm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.5), sleeveMat);
-    arm.position.z = 0.22;
+    piv.position.set(sideX, 1.34, -0.12);
+    let arm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.46), sleeveMat);
+    arm.position.z = -0.2;
     arm.castShadow = true;
     piv.add(arm);
-    let hand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.14), handMat);
-    hand.position.set(0, -0.015, 0.5);
+    let hand = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.15), handMat);
+    hand.position.set(0, -0.01, -0.47);
     piv.add(hand);
     g.add(piv);
     return piv;
   }
 
-  let armL = makeArm(-0.27);
-  let armR = makeArm(0.27);
+  let armL = makeArm(-0.3);
+  let armR = makeArm(0.3);
 
   camRig.add(g);
 
@@ -1123,24 +1133,87 @@ function updateDustFx(dt) {
     wipeDelay -= dt;
     if (wipeDelay <= 0) {
       wipeT = 0.45;
-      wipeArm.visible = true;
+      sfx.rustle();
     }
   }
   if (wipeT >= 0) {
     wipeT -= dt;
-    let u = 1 - Math.max(0, wipeT) / 0.45;
-    wipeArm.position.set(0.62 - u * 1.3, -0.52 + Math.sin(u * Math.PI) * 0.22, -0.55);
-    wipeArm.rotation.set(-0.25, -0.15, 0.5 - u * 1.3);
-    wipeSway = Math.sin(u * Math.PI) * 0.045;
     if (wipeT <= 0) {
       wipeT = -1;
       wipeSway = 0;
-      wipeArm.visible = false;
       dustAmt *= 0.12;
     }
   }
 }
 
+
+function findEdge(sprintHeld, iz, fwd, right) {
+  if (!sprintHeld || iz <= 0 || me.vaultT >= 0 || me.sliding || me.crouch || !me.onFloor) return null;
+  let hspd = Math.hypot(me.vel.x, me.vel.z);
+  if (hspd < 2.2) return null;
+  let dirX = fwd.x, dirZ = fwd.z;
+  let scan = 0.85 + hspd * 0.03;
+  let px = me.pos.x + dirX * scan;
+  let pz = me.pos.z + dirZ * scan;
+  let feet = me.pos.y;
+  let near = wallsNear(px, pz);
+  for (let i = 0; i < near.length; i++) {
+    let w = near[i];
+    if (px + 0.45 > w.x0 && px - 0.45 < w.x1 && pz + 0.45 > w.z0 && pz - 0.45 < w.z1) {
+      let top = w.ramp ? rampHeight(w, px, pz) : w.y1;
+      let rel = top - feet;
+      if (rel > 0.95 && rel <= 2.6) {
+        if (hitsWall(me.pos.x + dirX * 0.5, me.pos.z + dirZ * 0.5, feet, 1.8)) {
+          let cx = clamp(px, w.x0 - 0.02, w.x1 + 0.02);
+          let cz = clamp(pz, w.z0 - 0.02, w.z1 + 0.02);
+          let above = floorAt(px + dirX * 0.9, pz + dirZ * 0.9, top + 1);
+          if (top - above < 0.55 && !hitsWall(px + dirX * 0.6, pz + dirZ * 0.6, top + 0.1, 1.8)) {
+            return { w: w, top: top, cx: cx, cz: cz, nx: dirX, nz: dirZ, h: rel };
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function startVault(edge) {
+  me.vaultT = 0;
+  me.vaultEdge = edge;
+  me.sliding = false;
+  me.vy = 0;
+  let d = Math.hypot(edge.nx, edge.nz);
+  me.vel.x = edge.nx / d * 3.2;
+  me.vel.z = edge.nz / d * 3.2;
+  sfx.grab();
+  sfx.grunt();
+  puffDust(edge.cx, edge.top, edge.cz, 4, true);
+}
+
+function stepVault(dt) {
+  if (me.vaultT < 0) return;
+  me.vaultT += dt;
+  let e = me.vaultEdge;
+  let T = 0.62;
+  if (me.vaultT >= T) {
+    me.vaultT = -1;
+    me.onFloor = true;
+    landDip = 0.08;
+    sfx.vault();
+    return;
+  }
+  let u = me.vaultT / T;
+  let dur = Math.min(1, u * 5);
+  me.pos.x = lerp(me.pos.x, e.cx + e.nx * (0.35 + dur * 0.85), 1 - Math.exp(-9 * dt));
+  me.pos.z = lerp(me.pos.z, e.cz + e.nz * (0.35 + dur * 0.85), 1 - Math.exp(-9 * dt));
+  let lift;
+  if (u < 0.42) lift = (e.h + 0.35) * (u / 0.42);
+  else lift = (e.h + 0.35) * (1 - (u - 0.42) / 0.58);
+  me.pos.y = e.top - e.h + Math.max(0, lift);
+  me.vy = 0;
+  me.onFloor = false;
+  if (u > 0.55 && Math.random() < 0.2) puffDust(me.pos.x, e.top, me.pos.z, 1, false);
+}
 
 function movePlayer(dt) {
   let ix = 0;
@@ -1170,6 +1243,42 @@ function movePlayer(dt) {
   right.y = 0;
   right.normalize();
 
+  if (me.vaultT >= 0) {
+    stepVault(dt);
+    camRig.position.copy(me.pos);
+    let ve = me.vaultEdge;
+    let vu = Math.min(1, me.vaultT / 0.62);
+    let pushA = Math.sin(Math.min(1, vu * 2) * Math.PI) * 0.09;
+    let fovWant = 74 + 2 * Math.sin(vu * Math.PI);
+    camera.fov += (fovWant - camera.fov) * (1 - Math.exp(-8 * dt));
+    camera.updateProjectionMatrix();
+    camera.position.y = me.eyeY + Math.sin(vu * Math.PI) * 0.18 - pushA;
+    tilt = lerp(tilt, -0.02 * (vu < 0.5 ? 1 : -1), 1 - Math.exp(-6 * dt));
+    camRig.rotation.set(pushA * 0.4, Math.PI, tilt + wipeSway);
+    camera.getWorldDirection(tmpVec);
+    let bodyYaw = Math.atan2(tmpVec.x, tmpVec.z) - camRig.rotation.y;
+    myLegs.g.rotation.set(0, bodyYaw, 0);
+    myArms.g.rotation.set(0, bodyYaw, 0);
+    let tuckU = Math.sin(vu * Math.PI);
+    myLegs.leftLeg.rotation.x = -0.9 * tuckU;
+    myLegs.rightLeg.rotation.x = -1.35 * tuckU;
+    myLegs.leftLeg.rotation.z = 0.1 * tuckU;
+    myLegs.rightLeg.rotation.z = -0.1 * tuckU;
+    myArms.armL.rotation.x = -1.25 + vu * 0.75;
+    myArms.armR.rotation.x = -1.45 + vu * 0.85;
+    myArms.armL.rotation.z = 0.18 * tuckU;
+    myArms.armR.rotation.z = -0.18 * tuckU;
+    return;
+  }
+
+  let edgeHit = findEdge(sprintHeld, iz, fwd, right);
+  if (edgeHit) {
+    startVault(edgeHit);
+    stepVault(dt);
+    camRig.position.copy(me.pos);
+    return;
+  }
+
   wish.set(0, 0, 0);
   wish.addScaledVector(fwd, iz);
   wish.addScaledVector(right, ix);
@@ -1191,10 +1300,7 @@ function movePlayer(dt) {
     puffDust(me.pos.x, me.pos.y, me.pos.z, 10, true);
     wipeT = -1;
     wipeDelay = 0;
-    wipeArm.visible = false;
   }
-
-  //needs 3rd hand fixing
   if (me.sliding) {
     me.slideT -= dt;
     let keep = Math.exp(-1.4 * dt);
@@ -1315,7 +1421,7 @@ function movePlayer(dt) {
       if (hspd > 7) puffDust(me.pos.x, me.pos.y, me.pos.z, 1, false);
     }
   }
-  //done!
+
   camera.getWorldDirection(tmpVec);
   let bodyYaw = Math.atan2(tmpVec.x, tmpVec.z) - camRig.rotation.y;
   myLegs.g.rotation.set(0, bodyYaw, 0);
@@ -1347,6 +1453,19 @@ function movePlayer(dt) {
     myLegs.rightLeg.rotation.z = 0;
     myArms.armL.rotation.x = -l * 0.45 * swing;
     myArms.armR.rotation.x = l * 0.45 * swing;
+  }
+  if (wipeT >= 0) {
+    let u = 1 - Math.max(0, wipeT) / 0.45;
+    let arc = Math.sin(u * Math.PI);
+    myArms.armR.rotation.x = -0.7 + arc * 0.35;
+    myArms.armR.rotation.z = -0.35 - arc * 0.4;
+    myArms.armR.rotation.y = 0.62 - u * 1.25;
+    myArms.armR.position.x = 0.3 + arc * 0.1;
+    myArms.armR.position.y = 1.34 + arc * 0.16;
+    wipeSway = arc * 0.05;
+  } else {
+    myArms.armR.position.x = 0.3;
+    myArms.armR.position.y = 1.34;
   }
 }
 
@@ -1434,10 +1553,16 @@ gameLoop();
 window.dl = {
   renderer: renderer, scene: scene, camera: camera, camRig: camRig, me: me,
   controls: controls, wallList: wallList, floorAt: floorAt, hitsWall: hitsWall,
-  sun: sun, shadowTarget: shadowTarget, wipeArm: wipeArm,
+  sun: sun, shadowTarget: shadowTarget,
   dustAmt: function () { return dustAmt; },
   key: function (c, d) { keysDown[c] = d; },
   wipeNow: function () { if (wipeT < 0 && wipeDelay <= 0) wipeDelay = 0.1; },
+  vaultNow: function (nx, nz, h) {
+    if (me.vaultT >= 0) return false;
+    let d = Math.hypot(nx, nz) || 1;
+    startVault({ cx: me.pos.x + nx / d * 0.6, cz: me.pos.z + nz / d * 0.6, top: me.pos.y + (h || 1.8), nx: nx / d, nz: nz / d, h: h || 1.8 });
+    return true;
+  },
   tick: function (dt) { movePlayer(dt); stepDust(dt); stepSkids(dt); updateDustFx(dt); },
   isOn: function () { return controls.isLocked && !isPaused; }
 };
