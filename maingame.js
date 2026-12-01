@@ -551,7 +551,87 @@ function floorMark(x, z, r, y) {
 }
 
 
+let ironMat = new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 0.7, metalness: 0.5 });
+let bulbMat = new THREE.MeshBasicMaterial({ color: 0xffc98a });
+let balls = [];
+
 //the time in hacktime is mostly finding values
+function addPlaza() {
+  addWall(-24, 12, -8, 14, 0.35, 0, 'stone');
+  addWall(8, 12, 24, 14, 0.35, 0, 'stone');
+  addWall(-6, 12, 6, 14, 0.35, 0, 'stone');
+  addCrate(-1.5, 8, 2.2, 1.1, 0.35);
+  addCrate(1.8, 8, 2.2, 1.1, 0.35);
+  addCrate(0.2, 8.2, 1.4, 0.7, 1.45);
+  addBarrel(-3.5, 6);
+  addBarrel(3.5, 6);
+  addLamp(0, 4.4, 0, 3.5, 14, 0.35);
+  addStall(6.5, 6);
+  addStall(-6.5, 6);
+  addRampZ(20, 30, -6, 5, 0, 2.6);
+}
+
+function addUppper() {
+  let walkY = 2.6;
+
+  function post(x, z, y0, y1) {
+    let p = new THREE.Mesh(new THREE.BoxGeometry(0.18, y1 - y0, 0.18), ironMat);
+    p.position.set(x, (y0 + y1) / 2, z);
+    p.castShadow = true;
+    scene.add(p);
+  }
+
+  addWall(-14, -8, 7, -5.2, 0.4, walkY, 'wood');
+  addWall(-14, -8.8, 7, -8, 1.05, walkY, 'wood');
+  addRampZ(-2, 4, 0.5, 2.6, 1.4, 0);
+  addRampZ(-5.2, -2, 0.5, 2.6, walkY, 1.4);
+  post(-11, -6.6, 0, walkY);
+  post(-4, -6.6, 0, walkY);
+  post(3, -6.6, 0, walkY);
+
+  addWall(-22.8, 30, -3.5, 31.2, 0.4, walkY, 'wood');
+  addWall(-22.8, 30, -8.5, 30.8, 0.9, walkY + 0.4, 'wood');
+  addWall(-5.1, 30, -3.5, 38, 2.6, walkY, 'stone');
+  addWall(-23.6, 30, -22.8, 39.2, 2.6, walkY, 'stone');
+  addWall(-22.8, 31.2, -20, 38, 0.4, walkY, 'wood');
+  addWall(-22.8, 38, 24, 39.2, 0.4, walkY, 'wood');
+  addWall(-22.8, 39.2, 24, 40, 1.05, walkY, 'wood');
+  addCrate(22.5, 36.5, 1.4, 0.7, 0);
+  addCrate(22.5, 36.5, 1.4, 0.7, 0.7);
+  addCrate(-10, 38.6, 1.3, 0.65, 3.0);
+  addBarrel(6, 38.6, 3.0);
+  post(-18, 30.6, 0, walkY);
+  post(-11, 30.6, 0, walkY);
+  post(-6, 30.6, 0, walkY);
+  post(-21.4, 34.5, 0, walkY);
+  post(-21.4, 37.5, 0, walkY);
+  post(-16, 38.6, 0, walkY);
+  post(-4, 38.6, 0, walkY);
+  post(8, 38.6, 0, walkY);
+  post(20, 38.6, 0, walkY);
+  for (let x = -21.5; x < 23; x += 2.4) {
+    let p = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.0, 0.09), ironMat);
+    p.position.set(x, walkY + 0.85, 39.6);
+    p.castShadow = true;
+    scene.add(p);
+  }
+  let rail = new THREE.Mesh(new THREE.BoxGeometry(46, 0.08, 0.08), ironMat);
+  rail.position.set(0.75, walkY + 1.28, 39.6);
+  scene.add(rail);
+  for (let x = -21.5; x < 23; x += 2.4) {
+    let p = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.0, 0.09), ironMat);
+    p.position.set(x, walkY + 0.85, -8.4);
+    p.castShadow = true;
+    scene.add(p);
+  }
+  let rail2 = new THREE.Mesh(new THREE.BoxGeometry(21.5, 0.08, 0.08), ironMat);
+  rail2.position.set(-3.5, walkY + 1.28, -8.4);
+  scene.add(rail2);
+  addLamp(0, 5.4, -6.6, 3.5, 13, walkY);
+  addLamp(-16, 5.4, 38.6, 3.5, 13, walkY);
+  addLamp(16, 5.4, 38.6, 3.5, 13, walkY);
+}
+
 function buildMap() {
   let ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), makeMat(texs.sand, 30, 30));
   ground.rotation.x = -Math.PI / 2;
@@ -595,10 +675,12 @@ function buildMap() {
   addWall(29, -40, 43, -14, 1.1, 0, 'stone');
   addRampZ(-14, -2, 38.5, 9, 1.1, 0);
   addRampX(26, 29, -27, 6, 0, 1.1);
-  addCrate(33, -32, 2.4, 1.2, 1.1);
-  
-  addCrate(33, -32, 1.8, 0.9, 2.3);
-  
+  addWall(30, -38, 38, -30, 1.2, 1.1, 'stone');
+  addWall(31.8, -36.2, 36.2, -31.8, 1.6, 2.3, 'stone');
+  addWall(33, -35, 35, -33, 1.9, 3.9, 'stone');
+  addLamp(34, 8.8, -34, 3, 12, 5.8);
+  floorSite('C', 34, -34, 5.8);
+
   addCrate(39, -34, 2.4, 1.2, 1.1);
   
   addCrate(31, -20, 2.2, 1.1, 1.1);
@@ -653,7 +735,6 @@ function buildMap() {
   addCrate(14, 37, 2.0);
   addCrate(-30, 36, 2.2);
   addCrate(-2, 34, 1.3, 1.3);
-
   addStall(-20, 42.5);
   addStall(-12.5, 42.5);
   addStall(-5, 42.5);
@@ -683,8 +764,6 @@ function buildMap() {
   addBarrel(-33, -24, 0.9);
   addCrate(-42, -38, 2.2);
   addCrate(-41, 24, 2.0);
-
-  //car in veryyyy wrong ok so change it later but fix it!!!
   addCar(38, 4, false);
   addCar(-3, 18, false);
   addBarrel(41, 2);
@@ -692,6 +771,14 @@ function buildMap() {
   addBarrel(33, -25, 1.1);
   addCrate(-28, -18, 2.2);
   addCrate(-28, -18, 1.5, 0.75, 1.1);
+
+  addPlaza();
+  addUppper();
+
+  addBall(2, 0.45, 6, 0.4, 0xa84a2c);
+  addBall(-0.5, 0.45, -8, 0.4, 0x3e6b4f);
+  addBall(-20, 0.45, 2, 0.4, 0x6b5a3e);
+  addBall(34, 6.3, -34, 0.4, 0x74402e);
 
   let peb = new THREE.MeshStandardMaterial({ color: 0x8d887c, roughness: 1 });
   let pebGeo = new THREE.BoxGeometry(0.25, 0.14, 0.25);
@@ -723,9 +810,6 @@ try {
 } catch (mapErr) {
   console.log('map failed to build, uh oh: ' + mapErr);
 }
-
-let ironMat = new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 0.7, metalness: 0.5 });
-let bulbMat = new THREE.MeshBasicMaterial({ color: 0xffc98a });
 
 function addLamp(x, y, z, i, d, gy) {
   if (gy === undefined) gy = 0;
@@ -833,7 +917,6 @@ let sfx = (function () {
       console.log('audio is broken: ' + err);
     }
   }
-
   function hiss(freq, vol, dur) {
     if (!ctx) return;
     let t = ctx.currentTime;
@@ -884,7 +967,9 @@ let sfx = (function () {
     grab: function () { hiss(180, 0.3, 0.09); },
     grunt: function () { tone(155, 70, 0.32, 0.22); tone(215, 95, 0.12, 0.18); },
     vault: function () { hiss(300, 0.24, 0.12); },
-    rustle: function () { hiss(1300, 0.12, 0.35); }
+    rustle: function () { hiss(1300, 0.12, 0.35); },
+    kick: function () { hiss(340, 0.3, 0.08); },
+    bounce: function () { hiss(430, 0.15, 0.06); }
   };
 })();
 
@@ -1032,7 +1117,9 @@ let me = {
   jumpBuf: 0,
   squash: 1,
   vaultT: -1,
-  vaultEdge: null
+  vaultEdge: null,
+  wallJumpCd: 0,
+  rollT: -1
 };
 
 let keysDown = {};
@@ -1105,25 +1192,35 @@ let myArms = (function () {
   let handMat = new THREE.MeshStandardMaterial({ color: 0xb08d64, roughness: 0.85 });
 
   function makeArm(sideX) {
-    let piv = new THREE.Group();
-    piv.position.set(sideX, 1.34, -0.12);
-    let arm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.46), sleeveMat);
-    arm.position.z = -0.2;
-    arm.castShadow = true;
-    piv.add(arm);
-    let hand = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.15), handMat);
-    hand.position.set(0, -0.01, -0.47);
-    piv.add(hand);
-    g.add(piv);
-    return piv;
+    let shoulder = new THREE.Group();
+    shoulder.position.set(sideX, -0.16, -0.22);
+    shoulder.rotation.y = sideX < 0 ? -0.18 : 0.18;
+
+    let upper = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.26), sleeveMat);
+    upper.position.z = -0.13;
+    upper.castShadow = true;
+    shoulder.add(upper);
+
+    let elbow = new THREE.Group();
+    elbow.position.set(0, 0, -0.26);
+    let fore = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.105, 0.24), sleeveMat);
+    fore.position.z = -0.12;
+    fore.castShadow = true;
+    elbow.add(fore);
+    let hand = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.16), handMat);
+    hand.position.set(0, -0.01, -0.3);
+    elbow.add(hand);
+    shoulder.add(elbow);
+    g.add(shoulder);
+    return { piv: shoulder, elbow: elbow };
   }
 
-  let armL = makeArm(-0.3);
-  let armR = makeArm(0.3);
+  let armL = makeArm(-0.22);
+  let armR = makeArm(0.22);
 
-  camRig.add(g);
+  camera.add(g);
 
-  return { g: g, armL: armL, armR: armR };
+  return { g: g, armL: armL.piv, armR: armR.piv, elbowL: armL.elbow, elbowR: armR.elbow };
 })();
 
 function updateDustFx(dt) {
@@ -1147,8 +1244,78 @@ function updateDustFx(dt) {
 }
 
 
+function addBall(x, y, z, r, c) {
+  let m = new THREE.Mesh(
+    new THREE.SphereGeometry(r, 16, 12),
+    new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0.15 })
+  );
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  scene.add(m);
+  balls.push({ m: m, v: new THREE.Vector3(), r: r, cd: 0 });
+}
+
+function stepBalls(dt) {
+  for (let i = 0; i < balls.length; i++) {
+    let b = balls[i];
+    let p = b.m.position;
+    if (b.cd > 0) b.cd -= dt;
+    let dx = p.x - me.pos.x;
+    let dz = p.z - me.pos.z;
+    let dy = p.y - (me.pos.y + 0.55);
+    let dist = Math.sqrt(dx * dx + dz * dz + dy * dy);
+    if (dist < b.r + 0.5 && b.cd <= 0) {
+      let inv = 1 / (dist || 1);
+      let hv = Math.hypot(me.vel.x, me.vel.z);
+      let kick = 2.8 + hv * 0.85;
+      b.v.x = dx * inv * kick + me.vel.x * 0.7;
+      b.v.z = dz * inv * kick + me.vel.z * 0.7;
+      b.v.y = 2.4 + Math.min(3.2, hv * 0.4) + Math.random() * 0.8;
+      b.cd = 0.18;
+      sfx.kick();
+      puffDust(p.x, p.y - b.r * 0.5, p.z, 2, false);
+    }
+    b.v.y -= 15 * dt;
+    let nx = p.x + b.v.x * dt;
+    if (hitsWall(nx, p.z, p.y - b.r, b.r * 2)) {
+      b.v.x *= -0.52;
+      if (Math.abs(b.v.x) > 1.5) sfx.bounce();
+    } else {
+      p.x = nx;
+    }
+    let nz = p.z + b.v.z * dt;
+    if (hitsWall(p.x, nz, p.y - b.r, b.r * 2)) {
+      b.v.z *= -0.52;
+      if (Math.abs(b.v.z) > 1.5) sfx.bounce();
+    } else {
+      p.z = nz;
+    }
+    let ny = p.y + b.v.y * dt;
+    let g = floorAt(p.x, p.z, ny);
+    if (ny - b.r <= g) {
+      p.y = g + b.r;
+      if (b.v.y < -2.4) {
+        b.v.y *= -0.5;
+        sfx.bounce();
+      } else {
+        b.v.y = 0;
+      }
+      b.v.x *= 0.94;
+      b.v.z *= 0.94;
+    } else {
+      p.y = ny;
+    }
+    let hv = Math.hypot(b.v.x, b.v.z);
+    if (hv > 0.05 && b.v.y === 0) {
+      tmpVec.set(b.v.z / hv, 0, -b.v.x / hv);
+      b.m.rotateOnWorldAxis(tmpVec, hv * dt / b.r);
+    }
+  }
+}
+
 function findEdge(sprintHeld, iz, fwd, right) {
-  if (!sprintHeld || iz <= 0 || me.vaultT >= 0 || me.sliding || me.crouch || !me.onFloor) return null;
+  if (iz <= 0 || me.vaultT >= 0 || me.sliding || me.crouch || !me.onFloor) return null;
   let hspd = Math.hypot(me.vel.x, me.vel.z);
   if (hspd < 2.2) return null;
   let dirX = fwd.x, dirZ = fwd.z;
@@ -1162,12 +1329,14 @@ function findEdge(sprintHeld, iz, fwd, right) {
     if (px + 0.45 > w.x0 && px - 0.45 < w.x1 && pz + 0.45 > w.z0 && pz - 0.45 < w.z1) {
       let top = w.ramp ? rampHeight(w, px, pz) : w.y1;
       let rel = top - feet;
-      if (rel > 0.95 && rel <= 2.6) {
+      if (rel > 0.6 && rel <= 2.6) {
         if (hitsWall(me.pos.x + dirX * 0.5, me.pos.z + dirZ * 0.5, feet, 1.8)) {
           let cx = clamp(px, w.x0 - 0.02, w.x1 + 0.02);
           let cz = clamp(pz, w.z0 - 0.02, w.z1 + 0.02);
           let above = floorAt(px + dirX * 0.9, pz + dirZ * 0.9, top + 1);
-          if (top - above < 0.55 && !hitsWall(px + dirX * 0.6, pz + dirZ * 0.6, top + 0.1, 1.8)) {
+          let hx = clamp(px, w.x0 + 0.4, w.x1 - 0.4);
+          let hz = clamp(pz, w.z0 + 0.4, w.z1 - 0.4);
+          if (top - above < 0.55 && !hitsWall(hx, hz, top + 0.1, 1.8)) {
             return { w: w, top: top, cx: cx, cz: cz, nx: dirX, nz: dirZ, h: rel };
           }
         }
@@ -1197,19 +1366,28 @@ function stepVault(dt) {
   let T = 0.62;
   if (me.vaultT >= T) {
     me.vaultT = -1;
+    me.pos.y = e.top;
+    me.pos.x = lerp(me.pos.x, e.cx + e.nx * 0.95, 1 - Math.exp(-14 * dt));
+    me.pos.z = lerp(me.pos.z, e.cz + e.nz * 0.95, 1 - Math.exp(-14 * dt));
     me.onFloor = true;
+    me.vy = 0;
+    me.vel.x = e.nx * 2.1;
+    me.vel.z = e.nz * 2.1;
     landDip = 0.08;
     sfx.vault();
+    puffDust(me.pos.x, e.top, me.pos.z, 4, true);
     return;
   }
   let u = me.vaultT / T;
-  let dur = Math.min(1, u * 5);
-  me.pos.x = lerp(me.pos.x, e.cx + e.nx * (0.35 + dur * 0.85), 1 - Math.exp(-9 * dt));
-  me.pos.z = lerp(me.pos.z, e.cz + e.nz * (0.35 + dur * 0.85), 1 - Math.exp(-9 * dt));
-  let lift;
-  if (u < 0.42) lift = (e.h + 0.35) * (u / 0.42);
-  else lift = (e.h + 0.35) * (1 - (u - 0.42) / 0.58);
-  me.pos.y = e.top - e.h + Math.max(0, lift);
+  let climbU = clamp(u / 0.6, 0, 1);
+  let dropU = clamp((u - 0.6) / 0.4, 0, 1);
+  let yy = (e.top - e.h) + (e.h + 0.5) * (1 - Math.pow(1 - climbU, 3));
+  yy = lerp(yy, e.top, dropU * dropU * (3 - 2 * dropU));
+  me.pos.y = yy;
+  let tx = e.cx + e.nx * 0.95;
+  let tz = e.cz + e.nz * 0.95;
+  me.pos.x = lerp(me.pos.x, tx, 1 - Math.exp(-11 * dt));
+  me.pos.z = lerp(me.pos.z, tz, 1 - Math.exp(-11 * dt));
   me.vy = 0;
   me.onFloor = false;
   if (u > 0.55 && Math.random() < 0.2) puffDust(me.pos.x, e.top, me.pos.z, 1, false);
@@ -1248,26 +1426,28 @@ function movePlayer(dt) {
     camRig.position.copy(me.pos);
     let ve = me.vaultEdge;
     let vu = Math.min(1, me.vaultT / 0.62);
-    let pushA = Math.sin(Math.min(1, vu * 2) * Math.PI) * 0.09;
-    let fovWant = 74 + 2 * Math.sin(vu * Math.PI);
+    let punch = Math.sin(Math.min(1, vu * 2) * Math.PI) * 0.09;
+    let fovWant = 74 + 4 * Math.sin(vu * Math.PI);
     camera.fov += (fovWant - camera.fov) * (1 - Math.exp(-8 * dt));
     camera.updateProjectionMatrix();
-    camera.position.y = me.eyeY + Math.sin(vu * Math.PI) * 0.18 - pushA;
+    camera.position.y = me.eyeY + Math.sin(vu * Math.PI) * 0.2 - punch;
     tilt = lerp(tilt, -0.02 * (vu < 0.5 ? 1 : -1), 1 - Math.exp(-6 * dt));
-    camRig.rotation.set(pushA * 0.4, Math.PI, tilt + wipeSway);
+    camRig.rotation.set(punch * 0.4 - Math.sin(vu * Math.PI) * 0.08, Math.PI, tilt + Math.sin(vu * Math.PI) * 0.09 + wipeSway);
     camera.getWorldDirection(tmpVec);
     let bodyYaw = Math.atan2(tmpVec.x, tmpVec.z) - camRig.rotation.y;
     myLegs.g.rotation.set(0, bodyYaw, 0);
-    myArms.g.rotation.set(0, bodyYaw, 0);
+    myArms.g.rotation.set(0, 0, 0);
     let tuckU = Math.sin(vu * Math.PI);
     myLegs.leftLeg.rotation.x = -0.9 * tuckU;
     myLegs.rightLeg.rotation.x = -1.35 * tuckU;
     myLegs.leftLeg.rotation.z = 0.1 * tuckU;
     myLegs.rightLeg.rotation.z = -0.1 * tuckU;
-    myArms.armL.rotation.x = -1.25 + vu * 0.75;
-    myArms.armR.rotation.x = -1.45 + vu * 0.85;
+    myArms.armL.rotation.x = 1.25 - vu * 0.75;
+    myArms.armR.rotation.x = 1.45 - vu * 0.85;
     myArms.armL.rotation.z = 0.18 * tuckU;
     myArms.armR.rotation.z = -0.18 * tuckU;
+    myArms.elbowL.rotation.x = 0.75 * (1 - vu) + 0.1;
+    myArms.elbowR.rotation.x = 0.9 * (1 - vu) + 0.1;
     return;
   }
 
@@ -1327,10 +1507,15 @@ function movePlayer(dt) {
       }
     }
   } else {
-    let push = me.onFloor ? 12 : 2.5;
+    let push = me.onFloor ? 12 : 4.6;
     let k = 1 - Math.exp(-push * dt);
-    me.vel.x += (wish.x - me.vel.x) * k;
-    me.vel.z += (wish.z - me.vel.z) * k;
+    let wishX = wish.x, wishZ = wish.z;
+    if (!me.onFloor && !me.sliding) {
+      let hs = Math.hypot(me.vel.x, me.vel.z);
+      if (hs > 8.2) { wishX = wishX * 8.2 / hs; wishZ = wishZ * 8.2 / hs; }
+    }
+    me.vel.x += (wishX - me.vel.x) * k;
+    me.vel.z += (wishZ - me.vel.z) * k;
   }
 
   if (me.onFloor) me.coyote = 0.1; else me.coyote -= dt;
@@ -1343,32 +1528,69 @@ function movePlayer(dt) {
     sfx.jump();
     puffDust(me.pos.x, me.pos.y, me.pos.z, 3, false);
   }
-  me.vy -= 15 * dt;
 
   let feetY = me.pos.y;
 
   let nx = me.pos.x + me.vel.x * dt;
+  let hitX = false;
   if (!hitsWall(nx, me.pos.z, feetY, 1.8)) {
     me.pos.x = nx;
   } else {
-    me.vel.x = 0;
+    hitX = true;
   }
 
   let nz = me.pos.z + me.vel.z * dt;
+  let hitZ = false;
   if (!hitsWall(me.pos.x, nz, feetY, 1.8)) {
     me.pos.z = nz;
   } else {
-    me.vel.z = 0;
+    hitZ = true;
   }
+
+  if (!me.onFloor && me.jumpBuf > 0 && (hitX || hitZ) && me.vy < 2.5 && me.wallJumpCd <= 0) {
+    let awayX = 0, awayZ = 0;
+    if (hitX) { awayX = -Math.sign(me.vel.x || fwd.x); me.vel.x = 0; }
+    if (hitZ) { awayZ = -Math.sign(me.vel.z || fwd.z); me.vel.z = 0; }
+    me.vel.x += awayX * 5.2 + fwd.x * 2.6;
+    me.vel.z += awayZ * 5.2 + fwd.z * 2.6;
+    me.vy = 6.4;
+    me.jumpBuf = 0;
+    me.wallJumpCd = 0.32;
+    sfx.jump();
+    sfx.skid();
+    tilt = (hitX ? 1 : -1) * 0.14;
+    landDip = 0;
+    puffDust(me.pos.x, me.pos.y + 0.4, me.pos.z, 5, true);
+  } else if (hitX) me.vel.x = 0;
+  else if (hitZ) me.vel.z = 0;
+
+  me.wallJumpCd -= dt;
+  me.vy -= 15 * dt;
+  if (me.vy < -26) me.vy = -26;
 
   let gnd = floorAt(me.pos.x, me.pos.z, me.pos.y);
   me.pos.y += me.vy * dt;
   if (me.pos.y <= gnd) {
     if (!me.onFloor && me.vy < -4) {
+      let fall = -me.vy;
       sfx.land();
-      sfx.thump();
-      landDip = Math.min(0.24, 0.08 + (-me.vy - 6) * 0.022);
-      puffDust(me.pos.x, gnd, me.pos.z, 7, true);
+      if (fall > 13) {
+        me.rollT = 0.55;
+        me.vy = 0;
+        me.onFloor = false;
+        let dirX = me.vel.x, dirZ = me.vel.z;
+        let hs = Math.hypot(dirX, dirZ);
+        if (hs < 1) { dirX = fwd.x; dirZ = fwd.z; hs = 1; }
+        me.vel.x = dirX / hs * 6.2;
+        me.vel.z = dirZ / hs * 6.2;
+        sfx.grunt();
+        landDip = 0.3;
+        puffDust(me.pos.x, gnd, me.pos.z, 9, true);
+      } else {
+        sfx.thump();
+        landDip = Math.min(0.24, 0.08 + (fall - 6) * 0.022);
+        puffDust(me.pos.x, gnd, me.pos.z, 7, true);
+      }
     }
     me.pos.y = gnd;
     me.vy = 0;
@@ -1379,10 +1601,18 @@ function movePlayer(dt) {
 
   camRig.position.copy(me.pos);
 
-  let eyeWant = me.sliding ? 0.8 : (me.crouch ? 1.15 : 1.62);
-  me.eyeY += (eyeWant - me.eyeY) * (1 - Math.exp(-(me.sliding ? 16 : 10) * dt));
+  if (me.rollT >= 0) {
+    me.rollT -= dt;
+    if (me.rollT < 0) me.rollT = -1;
+  }
+  let rolling = me.rollT >= 0;
+  let rollU = rolling ? 1 - me.rollT / 0.55 : 0;
+  let rollSpin = rolling ? Math.sin(rollU * Math.PI) : 0;
 
-  let squashWant = me.sliding ? 0.55 : (me.crouch ? 0.8 : 1);
+  let eyeWant = rolling ? 0.62 : (me.sliding ? 0.8 : (me.crouch ? 1.15 : 1.62));
+  me.eyeY += (eyeWant - me.eyeY) * (1 - Math.exp(-(me.sliding || rolling ? 16 : 10) * dt));
+
+  let squashWant = rolling ? 0.5 : (me.sliding ? 0.55 : (me.crouch ? 0.8 : 1));
   me.squash += (squashWant - me.squash) * (1 - Math.exp(-10 * dt));
   myLegs.g.scale.y = me.squash;
 
@@ -1410,7 +1640,7 @@ function movePlayer(dt) {
   }
   slideLean = lerp(slideLean, leanTgt, 1 - Math.exp(-14 * dt));
   slideKick = slideKick * Math.exp(-5 * dt);
-  camRig.rotation.set(slideKick, Math.PI, tilt + slideLean + Math.sin(me.bob) * 0.007 * runF + Math.sin(worldT * 37) * 0.016 * shk + wipeSway);
+  camRig.rotation.set(slideKick - rollSpin * 0.3, Math.PI, tilt + slideLean + Math.sin(me.bob) * 0.007 * runF + Math.sin(worldT * 37) * 0.016 * shk + wipeSway + rollSpin * 0.5);
   speedFx.style.opacity = clamp((hspd - 7.6) / 4.2, 0, 0.45).toFixed(3);
 
   me.walkAcc += hspd * dt;
@@ -1425,47 +1655,72 @@ function movePlayer(dt) {
   camera.getWorldDirection(tmpVec);
   let bodyYaw = Math.atan2(tmpVec.x, tmpVec.z) - camRig.rotation.y;
   myLegs.g.rotation.set(0, bodyYaw, 0);
-  myArms.g.rotation.set(0, bodyYaw, 0);
   let ph = me.bob * 2;
   let swing = Math.min(1, hspd / 5.4);
-  if (me.sliding) {
+  let l = Math.sin(ph);
+  let airU = clamp((me.vy + 4) / 8, 0, 1);
+  let rollU2 = rolling ? Math.sin((1 - me.rollT / 0.55) * Math.PI) : 0;
+  if (rolling) {
+    myLegs.leftLeg.rotation.x = -1.3 * rollU2;
+    myLegs.rightLeg.rotation.x = -1.55 * rollU2;
+    myLegs.leftLeg.rotation.z = 0.28 * rollU2;
+    myLegs.rightLeg.rotation.z = -0.28 * rollU2;
+    myArms.armL.rotation.x = 0.9 * rollU2;
+    myArms.armR.rotation.x = 0.7 * rollU2;
+    myArms.armL.rotation.z = 0.5 * rollU2;
+    myArms.armR.rotation.z = -0.5 * rollU2;
+    myArms.elbowL.rotation.x = 1.5 * rollU2;
+    myArms.elbowR.rotation.x = 1.5 * rollU2;
+  } else if (me.sliding) {
     let su = 1 - me.slideT / 0.85;
     let vib = Math.sin(worldT * 40) * 0.03 * shk;
     myLegs.leftLeg.rotation.x = -1.02 + 0.1 * su + vib;
     myLegs.rightLeg.rotation.x = -0.8 - 0.12 * su - vib;
     myLegs.leftLeg.rotation.z = 0.12;
     myLegs.rightLeg.rotation.z = -0.12;
-    myArms.armL.rotation.x = 0.5 + 0.15 * su + vib * 0.6;
-    myArms.armR.rotation.x = -0.4 - 0.12 * su - vib * 0.6;
+    myArms.armL.rotation.x = -0.55 - 0.15 * su + vib * 0.4;
+    myArms.armR.rotation.x = 0.25 + 0.1 * su - vib * 0.4;
+    myArms.armL.rotation.z = 0.25;
+    myArms.armR.rotation.z = -0.3;
+    myArms.elbowL.rotation.x = 0.7;
+    myArms.elbowR.rotation.x = 0.55;
   } else if (!me.onFloor) {
-    let goingUp = me.vy > 0;
-    myLegs.leftLeg.rotation.x = goingUp ? -0.55 : -0.2;
-    myLegs.rightLeg.rotation.x = goingUp ? -0.15 : 0.15;
-    myLegs.leftLeg.rotation.z = 0;
-    myLegs.rightLeg.rotation.z = 0;
-    myArms.armL.rotation.x = goingUp ? -0.5 : 0.35;
-    myArms.armR.rotation.x = goingUp ? -0.5 : 0.35;
+    myLegs.leftLeg.rotation.x = -0.35 - airU * 0.3;
+    myLegs.rightLeg.rotation.x = 0.1 + airU * 0.1;
+    myLegs.leftLeg.rotation.z = 0.08;
+    myLegs.rightLeg.rotation.z = -0.08;
+    myArms.armL.rotation.x = 0.35 + airU * 0.55;
+    myArms.armR.rotation.x = 0.35 + airU * 0.55;
+    myArms.armL.rotation.z = 0.15;
+    myArms.armR.rotation.z = -0.15;
+    myArms.elbowL.rotation.x = 0.9;
+    myArms.elbowR.rotation.x = 0.9;
   } else {
-    let l = Math.sin(ph);
-    myLegs.leftLeg.rotation.x = l * 0.6 * swing;
-    myLegs.rightLeg.rotation.x = -l * 0.6 * swing;
+    myLegs.leftLeg.rotation.x = l * 0.62 * swing;
+    myLegs.rightLeg.rotation.x = -l * 0.62 * swing;
     myLegs.leftLeg.rotation.z = 0;
     myLegs.rightLeg.rotation.z = 0;
-    myArms.armL.rotation.x = -l * 0.45 * swing;
-    myArms.armR.rotation.x = l * 0.45 * swing;
+    myArms.armL.rotation.x = -l * 0.38 * swing;
+    myArms.armR.rotation.x = l * 0.38 * swing;
+    myArms.armL.rotation.z = 0.1 * swing;
+    myArms.armR.rotation.z = -0.1 * swing;
+    myArms.elbowL.rotation.x = 0.45 + Math.max(0, l) * 0.35 * swing;
+    myArms.elbowR.rotation.x = 0.45 + Math.max(0, -l) * 0.35 * swing;
   }
+  let leanF = clamp(hspd / 7.9, 0, 1) * 0.14;
+  myArms.armL.rotation.x += leanF;
+  myArms.armR.rotation.x += leanF;
   if (wipeT >= 0) {
     let u = 1 - Math.max(0, wipeT) / 0.45;
     let arc = Math.sin(u * Math.PI);
-    myArms.armR.rotation.x = -0.7 + arc * 0.35;
-    myArms.armR.rotation.z = -0.35 - arc * 0.4;
-    myArms.armR.rotation.y = 0.62 - u * 1.25;
-    myArms.armR.position.x = 0.3 + arc * 0.1;
-    myArms.armR.position.y = 1.34 + arc * 0.16;
+    myArms.armR.rotation.x = 0.1 + arc * 0.45;
+    myArms.armR.rotation.z = -0.3 - arc * 0.45;
+    myArms.armR.rotation.y = -0.55 + u * 1.15;
+    myArms.elbowR.rotation.x = 0.25 + arc * 0.35;
     wipeSway = arc * 0.05;
   } else {
-    myArms.armR.position.x = 0.3;
-    myArms.armR.position.y = 1.34;
+    myArms.armR.rotation.y = 0.18;
+    myArms.armL.rotation.y = -0.18;
   }
 }
 
@@ -1538,6 +1793,7 @@ function gameLoop() {
   }
   stepDust(dt);
   stepSkids(dt);
+  stepBalls(dt);
   updateDustFx(dt);
   stepClouds(dt);
   stepBirds(dt, worldT);
@@ -1555,6 +1811,7 @@ window.dl = {
   controls: controls, wallList: wallList, floorAt: floorAt, hitsWall: hitsWall,
   sun: sun, shadowTarget: shadowTarget,
   dustAmt: function () { return dustAmt; },
+  myArms: myArms, myLegs: myLegs, balls: balls,
   key: function (c, d) { keysDown[c] = d; },
   wipeNow: function () { if (wipeT < 0 && wipeDelay <= 0) wipeDelay = 0.1; },
   vaultNow: function (nx, nz, h) {
@@ -1563,6 +1820,6 @@ window.dl = {
     startVault({ cx: me.pos.x + nx / d * 0.6, cz: me.pos.z + nz / d * 0.6, top: me.pos.y + (h || 1.8), nx: nx / d, nz: nz / d, h: h || 1.8 });
     return true;
   },
-  tick: function (dt) { movePlayer(dt); stepDust(dt); stepSkids(dt); updateDustFx(dt); },
+  tick: function (dt) { movePlayer(dt); stepDust(dt); stepSkids(dt); stepBalls(dt); updateDustFx(dt); },
   isOn: function () { return controls.isLocked && !isPaused; }
 };
