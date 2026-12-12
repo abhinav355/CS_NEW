@@ -319,8 +319,8 @@ function floorAt(x, z, feetY) {
   return g;
 }
 
-function pushWall(x0, x1, z0, z1, y0, y1, ramp) {
-  wallList.push({ x0: x0, x1: x1, z0: z0, z1: z1, y0: y0, y1: y1, ramp: ramp });
+function pushWall(x0, x1, z0, z1, y0, y1, ramp, climb) {
+  wallList.push({ x0: x0, x1: x1, z0: z0, z1: z1, y0: y0, y1: y1, ramp: ramp, climb: climb !== false });
 }
 
 function makeMat(tex, rx, ry) {
@@ -330,7 +330,7 @@ function makeMat(tex, rx, ry) {
   return new THREE.MeshStandardMaterial({ map: t, roughness: 0.95, metalness: 0 });
 }
 
-function addWall(x0, z0, x1, z1, h, y0, tex) {
+function addWall(x0, z0, x1, z1, h, y0, tex, alwaysClimb) {
   if (h === undefined) h = 5;
   if (y0 === undefined) y0 = 0;
   if (!tex) tex = 'sandstone';
@@ -344,7 +344,7 @@ function addWall(x0, z0, x1, z1, h, y0, tex) {
   m.castShadow = true;
   m.receiveShadow = true;
   scene.add(m);
-  pushWall(x0, x1, z0, z1, y0, y0 + h);
+  pushWall(x0, x1, z0, z1, y0, y0 + h, null, alwaysClimb === true || (h >= 1.6 && (x1 - x0) * (z1 - z0) > 1.2));
 }
 
 let crateMat = new THREE.MeshStandardMaterial({ map: texs.wood, roughness: 0.9 });
@@ -365,7 +365,7 @@ function addCrate(x, z, sz, h, y0) {
   m.castShadow = true;
   m.receiveShadow = true;
   scene.add(m);
-  pushWall(x - sz / 2, x + sz / 2, z - sz / 2, z + sz / 2, y0, y0 + h);
+  pushWall(x - sz / 2, x + sz / 2, z - sz / 2, z + sz / 2, y0, y0 + h, null, false);
 }
 
 let barrelMat = new THREE.MeshStandardMaterial({ color: 0x9c3a28, roughness: 0.85, metalness: 0.2 });
@@ -389,7 +389,7 @@ function addBarrel(x, z, y0) {
 
 
 
-  pushWall(x - 0.5, x + 0.5, z - 0.5, z + 0.5, y0, y0 + 1.3);
+  pushWall(x - 0.5, x + 0.5, z - 0.5, z + 0.5, y0, y0 + 1.3, null, false);
 }
 
 let postGeo = new THREE.BoxGeometry(0.14, 2.8, 0.14);
@@ -649,8 +649,8 @@ function buildMap() {
 
   addWall(-9, -28, -7, -12, 5, 0, 'sandstone');
   addCap(-9, -28, -7, -12, 5);
-  addWall(7, -28, 9, -21, 5, 0, 'sandstone');
-  addWall(7, -17, 9, -14, 5, 0, 'sandstone');
+  addWall(7, -28, 9, -12, 5, 0, 'sandstone');
+  addCap(7, -28, 9, -12, 5);
   
   addWall(-7, -2, -2, 0, 4.5, 0, 'wood');
   addWall(2, -2, 7, 0, 4.5, 0, 'wood');
@@ -666,18 +666,24 @@ function buildMap() {
   addCap(7, -14, 32, 30, 5);
   wallLetter('A', 20, 2.3, -14.1, Math.PI);
 
-  addWall(10, -24, 24, -17, 1.1, 0, 'stone');
+  addWall(8.5, -18, 11.5, -14, 1.9, 0, 'stone', true);
+  addWall(11.5, -18, 14.5, -14, 3.1, 0, 'stone', true);
+  addWall(14.5, -18, 17.5, -14, 4.2, 0, 'stone', true);
+  addWall(17.5, -18, 20.5, -14, 5.4, 0, 'stone', true);
+  addCap(17.5, -18, 20.5, -14, 5.4);
+  addLamp(19.5, 8.2, -15.6, 3, 10, 0);
   
-  addWall(10, -17, 24, -16.2, 1.5, 1.1, 'sandstone');
-  addRampX(7, 10, -19, 4, 0, 1.1);
+  addWall(10, -24, 24, -17, 1.1, 0, 'stone', true);
+  addWall(7, -10, 11.5, -24, 1.1, 0, 'stone', true);
+  addRampX(7, 10, -21, 4, 0, 1.1);
   addRampX(24, 29, -20.5, 7, 1.1, 0);
 
-  addWall(29, -40, 43, -14, 1.1, 0, 'stone');
+  addWall(29, -40, 43, -14, 1.1, 0, 'stone', true);
   addRampZ(-14, -2, 38.5, 9, 1.1, 0);
   addRampX(26, 29, -27, 6, 0, 1.1);
-  addWall(30, -38, 38, -30, 1.2, 1.1, 'stone');
-  addWall(31.8, -36.2, 36.2, -31.8, 1.6, 2.3, 'stone');
-  addWall(33, -35, 35, -33, 1.9, 3.9, 'stone');
+  addWall(30, -38, 38, -30, 1.2, 1.1, 'stone', true);
+  addWall(31.8, -36.2, 36.2, -31.8, 1.6, 2.3, 'stone', true);
+  addWall(33, -35, 35, -33, 1.9, 3.9, 'stone', true);
   addLamp(34, 8.8, -34, 3, 12, 5.8);
   floorSite('C', 34, -34, 5.8);
 
@@ -735,6 +741,8 @@ function buildMap() {
   addCrate(14, 37, 2.0);
   addCrate(-30, 36, 2.2);
   addCrate(-2, 34, 1.3, 1.3);
+
+ //market and stall changed 
   addStall(-20, 42.5);
   addStall(-12.5, 42.5);
   addStall(-5, 42.5);
@@ -764,6 +772,7 @@ function buildMap() {
   addBarrel(-33, -24, 0.9);
   addCrate(-42, -38, 2.2);
   addCrate(-41, 24, 2.0);
+
   addCar(38, 4, false);
   addCar(-3, 18, false);
   addBarrel(41, 2);
@@ -801,10 +810,7 @@ function buildMap() {
   floorMark(-30, -31, 5, 0.92);
   floorMark(34, -33, 4, 1.12);
 
-
-
 }
-
 try {
   buildMap();
 } catch (mapErr) {
@@ -917,6 +923,8 @@ let sfx = (function () {
       console.log('audio is broken: ' + err);
     }
   }
+
+  //sounds ok to me -- ok will update next
   function hiss(freq, vol, dur) {
     if (!ctx) return;
     let t = ctx.currentTime;
@@ -1110,6 +1118,7 @@ let me = {
   eyeY: 1.62,
   bob: 0,
   walkAcc: 0,
+  breath: 0,
   sliding: false,
   slideT: 0,
   slideCd: 0,
@@ -1119,7 +1128,8 @@ let me = {
   vaultT: -1,
   vaultEdge: null,
   wallJumpCd: 0,
-  rollT: -1
+  rollT: -1,
+  braceT: -1
 };
 
 let keysDown = {};
@@ -1193,8 +1203,9 @@ let myArms = (function () {
 
   function makeArm(sideX) {
     let shoulder = new THREE.Group();
-    shoulder.position.set(sideX, -0.16, -0.22);
-    shoulder.rotation.y = sideX < 0 ? -0.18 : 0.18;
+    shoulder.position.set(sideX * 1.35, -0.2, -0.3);
+    shoulder.rotation.y = sideX < 0 ? -0.34 : 0.34;
+    shoulder.rotation.z = sideX < 0 ? 0.1 : -0.1;
 
     let upper = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.26), sleeveMat);
     upper.position.z = -0.13;
@@ -1203,24 +1214,38 @@ let myArms = (function () {
 
     let elbow = new THREE.Group();
     elbow.position.set(0, 0, -0.26);
-    let fore = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.105, 0.24), sleeveMat);
-    fore.position.z = -0.12;
+    let fore = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.105, 0.28), sleeveMat);
+    fore.position.z = -0.14;
     fore.castShadow = true;
     elbow.add(fore);
-    let hand = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.16), handMat);
+    let hand = new THREE.Group();
     hand.position.set(0, -0.01, -0.3);
+    let palm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.06, 0.16), handMat);
+    palm.position.z = -0.06;
+    hand.add(palm);
+    let fGeo = new THREE.BoxGeometry(0.025, 0.05, 0.1);
+    for (let f = 0; f < 4; f++) {
+      let fin = new THREE.Mesh(fGeo, handMat);
+      fin.position.set(-0.046 + f * 0.031, 0.004, -0.16);
+      fin.rotation.x = -0.22 - f * 0.08;
+      hand.add(fin);
+    }
+    let thumb = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.045, 0.08), handMat);
+    thumb.position.set(-0.072 * Math.sign(sideX), 0.0, -0.1);
+    thumb.rotation.y = 0.5 * Math.sign(sideX);
+    hand.add(thumb);
     elbow.add(hand);
     shoulder.add(elbow);
     g.add(shoulder);
-    return { piv: shoulder, elbow: elbow };
+    return { piv: shoulder, elbow: elbow, hand: hand };
   }
 
-  let armL = makeArm(-0.22);
-  let armR = makeArm(0.22);
+  let armL = makeArm(-0.26);
+  let armR = makeArm(0.26);
 
   camera.add(g);
 
-  return { g: g, armL: armL.piv, armR: armR.piv, elbowL: armL.elbow, elbowR: armR.elbow };
+  return { g: g, armL: armL.piv, armR: armR.piv, elbowL: armL.elbow, elbowR: armR.elbow, handL: armL.hand, handR: armR.hand };
 })();
 
 function updateDustFx(dt) {
@@ -1326,6 +1351,7 @@ function findEdge(sprintHeld, iz, fwd, right) {
   let near = wallsNear(px, pz);
   for (let i = 0; i < near.length; i++) {
     let w = near[i];
+    if (!w.climb || w.ramp) continue;
     if (px + 0.45 > w.x0 && px - 0.45 < w.x1 && pz + 0.45 > w.z0 && pz - 0.45 < w.z1) {
       let top = w.ramp ? rampHeight(w, px, pz) : w.y1;
       let rel = top - feet;
@@ -1481,6 +1507,9 @@ function movePlayer(dt) {
     wipeT = -1;
     wipeDelay = 0;
   }
+
+
+
   if (me.sliding) {
     me.slideT -= dt;
     let keep = Math.exp(-1.4 * dt);
@@ -1525,6 +1554,7 @@ function movePlayer(dt) {
     me.onFloor = false;
     me.coyote = 0;
     me.jumpBuf = 0;
+    camera.fov -= 1.6;
     sfx.jump();
     puffDust(me.pos.x, me.pos.y, me.pos.z, 3, false);
   }
@@ -1560,6 +1590,8 @@ function movePlayer(dt) {
     sfx.skid();
     tilt = (hitX ? 1 : -1) * 0.14;
     landDip = 0;
+    camera.fov -= 2.2;
+    slideKick = hitX ? -0.12 : 0.1;
     puffDust(me.pos.x, me.pos.y + 0.4, me.pos.z, 5, true);
   } else if (hitX) me.vel.x = 0;
   else if (hitZ) me.vel.z = 0;
@@ -1588,8 +1620,10 @@ function movePlayer(dt) {
         puffDust(me.pos.x, gnd, me.pos.z, 9, true);
       } else {
         sfx.thump();
-        landDip = Math.min(0.24, 0.08 + (fall - 6) * 0.022);
-        puffDust(me.pos.x, gnd, me.pos.z, 7, true);
+        let hard = fall > 10;
+        landDip = Math.min(0.3, 0.09 + (fall - 6) * (hard ? 0.028 : 0.016));
+        me.braceT = hard ? 0.34 : 0.22;
+        puffDust(me.pos.x, gnd, me.pos.z, hard ? 10 : 7, true);
       }
     }
     me.pos.y = gnd;
@@ -1618,7 +1652,8 @@ function movePlayer(dt) {
 
   let hspd = Math.hypot(me.vel.x, me.vel.z);
   let runF = Math.min(1, hspd / 7.9);
-  let fovWant = 74 + clamp((hspd - 5.4) * 1.1, 0, 5) + (me.sliding ? clamp((hspd - 6) * 1.8, 3, 9) : 0) - (wipeT >= 0 ? 1.2 : 0);
+  let airF = clamp(-me.vy / 9, -0.35, 1);
+  let fovWant = 74 + clamp((hspd - 5.4) * 1.1, 0, 5) + (me.sliding ? clamp((hspd - 6) * 1.8, 3, 9) : 0) + airF * 3.2 - (wipeT >= 0 ? 1.2 : 0);
   camera.fov += (fovWant - camera.fov) * (1 - Math.exp(-7 * dt));
   camera.updateProjectionMatrix();
 
@@ -1626,13 +1661,21 @@ function movePlayer(dt) {
   if (me.onFloor && hspd > 0.5) {
     me.bob += dt * hspd * 1.75;
     bobOff = Math.sin(me.bob * 2) * 0.02 * Math.min(1, hspd / 5.4);
+  } else if (!me.onFloor) {
+    bobOff = clamp(me.vy * 0.008, -0.05, 0.05);
+  }
+  if (me.onFloor && hspd < 0.5 && !me.sliding) {
+    me.breath += dt;
+    bobOff += Math.sin(me.breath * 1.5) * 0.004;
   }
   landDip = landDip * Math.exp(-8 * dt);
   let shk = me.sliding ? Math.min(1, hspd / 9) : 0;
+  let landShk = clamp(landDip * 3, 0, 0.02);
   camera.position.y = me.eyeY + bobOff - landDip + Math.sin(worldT * 43) * 0.006 * shk;
-  camera.position.x = Math.sin(me.bob) * 0.014 * runF + Math.cos(worldT * 31) * 0.004 * shk;
+  camera.position.x = Math.sin(me.bob) * 0.014 * runF + Math.cos(worldT * 31) * 0.004 * shk + Math.sin(worldT * 57) * landShk * 0.6;
+  camera.position.z = 0;
 
-  tilt = lerp(tilt, -ix * 0.012, 1 - Math.exp(-8 * dt));
+  tilt = lerp(tilt, -ix * 0.012 - airF * 0.05, 1 - Math.exp(-8 * dt));
   let leanTgt = 0;
   if (me.sliding) {
     let su = 1 - me.slideT / 0.85;
@@ -1640,8 +1683,9 @@ function movePlayer(dt) {
   }
   slideLean = lerp(slideLean, leanTgt, 1 - Math.exp(-14 * dt));
   slideKick = slideKick * Math.exp(-5 * dt);
-  camRig.rotation.set(slideKick - rollSpin * 0.3, Math.PI, tilt + slideLean + Math.sin(me.bob) * 0.007 * runF + Math.sin(worldT * 37) * 0.016 * shk + wipeSway + rollSpin * 0.5);
-  speedFx.style.opacity = clamp((hspd - 7.6) / 4.2, 0, 0.45).toFixed(3);
+  let sprintJit = (keysDown.ShiftLeft || keysDown.ShiftRight) && me.onFloor && hspd > 7 ? 0.012 * runF : 0;
+  camRig.rotation.set(slideKick - rollSpin * 0.35 + Math.sin(worldT * 39) * sprintJit * 0.5, Math.PI, tilt + slideLean + Math.sin(me.bob) * 0.007 * runF + Math.sin(worldT * 37) * 0.016 * shk + Math.sin(worldT * 47) * sprintJit + wipeSway + rollSpin * 0.55 + Math.sin(worldT * 61) * landShk);
+  speedFx.style.opacity = clamp((hspd - 7.2) / 4, 0, 0.5).toFixed(3);
 
   me.walkAcc += hspd * dt;
   if (me.walkAcc > 2.6 && me.onFloor) {
@@ -1652,9 +1696,18 @@ function movePlayer(dt) {
     }
   }
 
+  
+
+  
   camera.getWorldDirection(tmpVec);
   let bodyYaw = Math.atan2(tmpVec.x, tmpVec.z) - camRig.rotation.y;
   myLegs.g.rotation.set(0, bodyYaw, 0);
+  if (me.braceT >= 0) {
+    me.braceT -= dt;
+    if (me.braceT < 0) me.braceT = -1;
+  }
+  let bracing = me.braceT >= 0;
+  let braceU = bracing ? Math.sin((1 - me.braceT / 0.34) * Math.PI) : 0;
   let ph = me.bob * 2;
   let swing = Math.min(1, hspd / 5.4);
   let l = Math.sin(ph);
@@ -1671,6 +1724,17 @@ function movePlayer(dt) {
     myArms.armR.rotation.z = -0.5 * rollU2;
     myArms.elbowL.rotation.x = 1.5 * rollU2;
     myArms.elbowR.rotation.x = 1.5 * rollU2;
+  } else if (bracing) {
+    myLegs.leftLeg.rotation.x = -0.38 * braceU;
+    myLegs.rightLeg.rotation.x = -0.5 * braceU;
+    myLegs.leftLeg.rotation.z = 0.15 * braceU;
+    myLegs.rightLeg.rotation.z = -0.15 * braceU;
+    myArms.armL.rotation.x = -0.55 * braceU;
+    myArms.armR.rotation.x = -0.55 * braceU;
+    myArms.armL.rotation.z = 0.55 * braceU;
+    myArms.armR.rotation.z = -0.55 * braceU;
+    myArms.elbowL.rotation.x = 0.5 * braceU;
+    myArms.elbowR.rotation.x = 0.5 * braceU;
   } else if (me.sliding) {
     let su = 1 - me.slideT / 0.85;
     let vib = Math.sin(worldT * 40) * 0.03 * shk;
@@ -1700,10 +1764,10 @@ function movePlayer(dt) {
     myLegs.rightLeg.rotation.x = -l * 0.62 * swing;
     myLegs.leftLeg.rotation.z = 0;
     myLegs.rightLeg.rotation.z = 0;
-    myArms.armL.rotation.x = -l * 0.38 * swing;
-    myArms.armR.rotation.x = l * 0.38 * swing;
-    myArms.armL.rotation.z = 0.1 * swing;
-    myArms.armR.rotation.z = -0.1 * swing;
+    myArms.armL.rotation.x = -l * 0.5 * swing - 0.15 * swing;
+    myArms.armR.rotation.x = l * 0.5 * swing - 0.15 * swing;
+    myArms.armL.rotation.z = 0.14 * swing;
+    myArms.armR.rotation.z = -0.14 * swing;
     myArms.elbowL.rotation.x = 0.45 + Math.max(0, l) * 0.35 * swing;
     myArms.elbowR.rotation.x = 0.45 + Math.max(0, -l) * 0.35 * swing;
   }
@@ -1722,6 +1786,16 @@ function movePlayer(dt) {
     myArms.armR.rotation.y = 0.18;
     myArms.armL.rotation.y = -0.18;
   }
+  let grab = me.vaultT >= 0 ? Math.sin(Math.min(1, me.vaultT / 0.62) * Math.PI) : 0;
+  let flex = clamp(airU * 0.8 + grab + (rolling ? rollU2 : 0) + (bracing ? -braceU * 0.6 : 0), -0.6, 1.4);
+  [myArms.handL, myArms.handR].forEach(function (h) {
+    if (!h) return;
+    h.children.forEach(function (c, ci) {
+      if (ci === 0 || c === h.children[5]) return;
+      c.rotation.x = -0.25 - flex * 1.1;
+    });
+    h.rotation.x = flex * 0.45;
+  });
 }
 
 
