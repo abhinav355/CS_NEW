@@ -2,53 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>dustline</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+<title>Blacksite, a three-level tactical map</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<div id="menuScreen">
-  <div class="card">
-    <h1>DUSTLINE</h1>
-    <p class="sub">cs style game, still a wip</p>
-
-  <button id="startBtn">PLAY</button>
-
-
-<div class="keys">
-    <div><b>wasd</b> move</div>
-     <div><b>shift</b> walk</div>
-    <div><b>c</b> crouch</div>
-    <div><b>space</b> jump</div>
-    <div><b>esc</b> menu</div>
-    </div></div></div>
-
-<div id="pauseMenu" class="hidden">
-  <div class="card">
-    <h2>PAUSED</h2>
-    <button id="resumeBtn">RESUME</button>
-    <p class="small">or press enter</p>
+<div id="lvl"></div>
+<div id="dot"></div>
+<div id="menu">
+  <div>
+    <h1>Blacksite</h1>
+    <p>Click to play</p>
+    <p>WASD move, Shift sprint, Space jump<br>C crouch (while sprinting: slide), Esc pause<br>R respawn, [ ] mouse speed</p>
   </div>
 </div>
-
-<div id="hud">
-  <div id="crosshair"><i class="v"></i><i class="v"></i><i class="h"></i><i class="h"></i></div>
-  <div id="tipText">wasd move · space jump · esc menu</div>
-</div>
-
+<script>addEventListener('error', e => { document.querySelector('#menu p').textContent = 'Could not start: ' + (e.message || 'the 3D library did not load'); }, true);</script>
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
   }
 }
 </script>
 <script type="module" src="maingame.js"></script>
-
-
 </body>
 </html>
